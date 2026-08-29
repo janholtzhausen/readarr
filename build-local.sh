@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REGISTRY="192.168.1.5:15000"
+REGISTRY="${READARR_BUILD_REGISTRY:-192.168.1.5:15000}"
 IMAGE="$REGISTRY/readarr:latest"
-SERVER="192.168.1.4"
-SERVICE="readarr"
+SERVER="${READARR_DEPLOY_SERVER:-192.168.1.4}"
+SERVICE="${READARR_DEPLOY_SERVICE:-readarr}"
+DEPLOY_USER="${READARR_DEPLOY_USER:-janh}"
+DEPLOY_PATH="${READARR_DEPLOY_PATH:-/mnt/tank/media/multimedia}"
 
 # ── 1. Build backend + frontend ───────────────────────────────────────────────
 echo "==> Building backend..."
@@ -22,8 +24,8 @@ docker build \
   --build-arg GIT_BRANCH=main \
   --build-arg COMMIT_HASH="$COMMIT" \
   --build-arg BUILD_DATE="$(date --rfc-3339=date)" \
-  --build-arg METADATA_URL=https://hardcover.bookinfo.pro \
-  --build-arg HARDCOVER=true \
+  --build-arg METADATA_URL="${READARR_METADATA_URL:-https://hardcover.bookinfo.pro}" \
+  --build-arg HARDCOVER="${READARR_HARDCOVER:-true}" \
   .
 echo "==> Image built."
 
@@ -34,5 +36,5 @@ echo "==> Pushed."
 
 # ── 5. Deploy ────────────────────────────────────────────────────────────────
 echo "==> Deploying on $SERVER ..."
-ssh "janh@$SERVER" "cd /mnt/tank/media/multimedia && docker compose pull $SERVICE && docker compose up -d $SERVICE"
+ssh "${DEPLOY_USER}@${SERVER}" "cd ${DEPLOY_PATH} && docker compose pull ${SERVICE} && docker compose up -d ${SERVICE}"
 echo "==> Deployed. Done."
