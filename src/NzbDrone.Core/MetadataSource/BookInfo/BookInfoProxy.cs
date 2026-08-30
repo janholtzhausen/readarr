@@ -300,6 +300,14 @@ namespace NzbDrone.Core.MetadataSource.BookInfo
             {
                 result = _goodreadsSearchProxy.Search(query);
             }
+            catch (GoodreadsException)
+            {
+                // Let failures to reach the metadata source surface to the caller.
+                // Swallowing them makes an outage indistinguishable from a genuine
+                // empty result, and hides it from callers that already handle it,
+                // such as CandidateService during import identification.
+                throw;
+            }
             catch (Exception e)
             {
                 _logger.Warn(e, "Error searching for {0}", query);
