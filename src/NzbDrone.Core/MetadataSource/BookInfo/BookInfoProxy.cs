@@ -274,12 +274,12 @@ namespace NzbDrone.Core.MetadataSource.BookInfo
             catch (HttpException ex)
             {
                 _logger.Warn(ex, ex.Message);
-                throw new GoodreadsException("Search for '{0}' failed. Unable to communicate with Goodreads.", ex, title);
+                throw new GoodreadsException("Search for '{0}' failed. Unable to communicate with the metadata source.", ex, title);
             }
-            catch (Exception ex) when (ex is not BookInfoException)
+            catch (Exception ex) when (ex is not BookInfoException and not GoodreadsException)
             {
                 _logger.Warn(ex, ex.Message);
-                throw new GoodreadsException("Search for '{0}' failed. Invalid response received from Goodreads.", ex, title);
+                throw new GoodreadsException("Search for '{0}' failed. Invalid response received from the metadata source.", ex, title);
             }
         }
 
